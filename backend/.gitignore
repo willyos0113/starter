@@ -1,0 +1,14 @@
+# Python 快取與編譯檔
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 虛擬環境
+venv/
+.venv/
+env/
+
+# 測試與覆蓋率報告
+.pytest_cache/
+.coverage
+htmlcov/

@@ -1,0 +1,44 @@
+services:
+  # === Frontend App ===
+  react:
+    build:
+      context: ./frontend
+    ports:
+      - "8000:80" # host port:container port
+    depends_on:
+      - backend # wait for 'backend' service to be ready before starting
+
+  # === Backend App ===
+  backend:
+    build:
+      context: ./backend
+    working_dir: /app
+    restart: unless-stopped
+    volumes:
+      - ./backend:/app # host dir:container dir
+    environment:
+      MYSQL_HOST: mysql8 # specify the service name (not ip address)
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "5000:5000" # host port:container port
+    depends_on:
+      - mysql8 # wait for 'mysql8' service to be ready before starting
+
+  # === Database ===
+  mysql8:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306" # host port: container port
+    volumes:
+      - mysql8-data-full:/var/lib/mysql
+
+volumes:
+  mysql8-data-full:
