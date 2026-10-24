@@ -18,9 +18,9 @@ def get_connection():
     return mysql.connector.connect(
         host=os.getenv("MYSQL_HOST", "mysql8"),
         port=int(os.getenv("MYSQL_PORT", "3306")),
-        user=os.getenv("MYSQL_USER", "testuser"),
-        password=os.getenv("MYSQL_PASSWORD", "testpass"),
-        database=os.getenv("MYSQL_DATABASE", "testdb"),
+        user=os.environ["MYSQL_USER"],
+        password=os.environ["MYSQL_PASSWORD"],
+        database=os.environ["MYSQL_DATABASE"],
     )
 
 

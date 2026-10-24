@@ -6,13 +6,13 @@
 
 ```text
 瀏覽器 ──▶ react (nginx :80) ──/api/──▶ backend (Flask :5000) ──▶ mysql8 (:3306)
-           host :8000                    host :5000                 host :3306
+           host :8000                    host :5001                 host :3306
 ```
 
 | 服務      | 說明                                                            | 對外連接埠 |
 | --------- | --------------------------------------------------------------- | ---------- |
 | `react`   | Vite 建置後由 nginx 提供靜態檔，並將 `/api/` 反向代理到 backend | `8000`     |
-| `backend` | Flask API（`/api/health`、`/api/products`）                     | `5000`     |
+| `backend` | Flask API（`/api/health`、`/api/products`）                     | `5001`     |
 | `mysql8`  | MySQL 8.0，資料存放於 volume `mysql8-data-full`                 | `3306`     |
 
 ## 專案結構
@@ -29,16 +29,22 @@
 
 - Docker 與 Docker Compose v2
 
-在專案根目錄建立 `.env`，`compose.yaml` 會讀取以下變數（值可自行修改）：
+複製範本檔建立 `.env`，並把 `change-me` 改成自己的密碼：
 
-```dotenv
-MYSQL_ROOT_PASSWORD=rootpass
-MYSQL_DATABASE=testdb
-MYSQL_USER=testuser
-MYSQL_PASSWORD=testpass
+```bash
+cp .env.example .env
 ```
 
-> `.env` 含有密碼，請勿提交到版本控制。
+`compose.yaml` 會讀取以下變數：
+
+```dotenv
+MYSQL_ROOT_PASSWORD=change-me
+MYSQL_DATABASE=testdb
+MYSQL_USER=testuser
+MYSQL_PASSWORD=change-me
+```
+
+> `.env` 含有密碼，請勿提交到版本控制（已列在 `.gitignore`）。`.env.example` 只放佔位值，可以提交。
 
 ## 啟動
 
@@ -49,8 +55,8 @@ docker compose up -d --build
 啟動後可驗證：
 
 ```bash
-curl http://localhost:5000/api/health
-curl http://localhost:5000/api/products
+curl http://localhost:5001/api/health
+curl http://localhost:5001/api/products
 ```
 
 也可透過前端的 nginx 代理存取：
@@ -76,7 +82,7 @@ docker compose down -v             # 連同資料庫 volume 一併刪除
 
 - `backend` 以 bind mount 掛載 `./backend:/app`，修改後端程式碼會同步到容器內（Flask 需重啟容器才會套用：`docker compose restart backend`）。
 - 前端修改後需重新建置：`docker compose up -d --build react`。
-- 後端資料庫連線由環境變數控制：`MYSQL_HOST`、`MYSQL_PORT`、`MYSQL_DATABASE`、`MYSQL_USER`、`MYSQL_PASSWORD`。
+- 後端資料庫連線由環境變數控制：`MYSQL_HOST`、`MYSQL_PORT`、`MYSQL_DATABASE`、`MYSQL_USER`、`MYSQL_PASSWORD`。其中 `MYSQL_DATABASE`、`MYSQL_USER`、`MYSQL_PASSWORD` 沒有預設值，必須設定，否則後端會啟動失敗。
 
 ## 測試
 
